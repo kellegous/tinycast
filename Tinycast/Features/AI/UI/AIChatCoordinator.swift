@@ -88,9 +88,17 @@ final class AIChatCoordinator {
         }
     }
 
-    func toggleWindow() {
+    func toggleWindow(reopenIfInactive: Bool = false) {
         guard !closeWindowIfKey() else { return }
         showWindow(applyingOpenPolicy: true)
+        guard reopenIfInactive,
+            let chatWindow = NSApp.windows.first(where: { $0.identifier == AIChatWindowChrome.windowIdentifier })
+        else { return }
+        DispatchQueue.main.async { [weak chatWindow] in
+            guard let chatWindow, chatWindow.isVisible, !chatWindow.isMiniaturized, !NSApp.isActive
+            else { return }
+            AppDelegate.reopenAIChat()
+        }
     }
 
     /// A link to one saved chat opens the window on it, whatever the open policy would pick.

@@ -168,8 +168,30 @@ final class LauncherCoordinator {
         case .quickAI:
             core.quickAICoordinator.show()
         case .aiChat:
+            #if DEBUG
+            let chatWindowID = AIChatWindowChrome.windowIdentifier
+            WindowFocusTrace.begin(windowID: chatWindowID)
+            WindowFocusTrace.record("before chat toggle", windowID: chatWindowID)
+            #endif
+            guard paletteCoordinator.isVisible else {
+                core.aiChatCoordinator.toggleWindow()
+                return
+            }
+            #if DEBUG
+            WindowFocusTrace.record("before palette dismissal", windowID: chatWindowID)
+            #endif
             dismissPalette()
-            core.aiChatCoordinator.toggleWindow()
+            #if DEBUG
+            WindowFocusTrace.record("after palette dismissal", windowID: chatWindowID)
+            #endif
+            // AppKit must finish the palette's key event before the titled window requests activation.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !paletteCoordinator.isVisible else { return }
+                #if DEBUG
+                WindowFocusTrace.record("before deferred chat toggle", windowID: chatWindowID)
+                #endif
+                core.aiChatCoordinator.toggleWindow(reopenIfInactive: true)
+            }
         case .fixGrammar:
             core.quickActionCoordinator.run(.fixGrammar)
         case .rewrite:
