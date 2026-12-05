@@ -168,8 +168,16 @@ final class LauncherCoordinator {
         case .quickAI:
             core.quickAICoordinator.show()
         case .aiChat:
+            guard paletteCoordinator.isVisible else {
+                core.aiChatCoordinator.toggleWindow()
+                return
+            }
             dismissPalette()
-            core.aiChatCoordinator.toggleWindow()
+            // AppKit must finish the palette's key event before the titled window requests activation.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !paletteCoordinator.isVisible else { return }
+                core.aiChatCoordinator.toggleWindow(reopenIfInactive: true)
+            }
         case .fixGrammar:
             core.quickActionCoordinator.run(.fixGrammar)
         case .rewrite:

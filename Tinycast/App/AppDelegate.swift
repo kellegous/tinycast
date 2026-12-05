@@ -1,6 +1,8 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private static let aiChatReopenTarget = "AIChatWindow"
+
     private var terminationRequestInFlight = false
 
     /// Must land before the first scroll view exists, or the scroller switch shows as a flash.
@@ -43,8 +45,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if NSAppleEventManager.shared().currentAppleEvent?
+            .paramDescriptor(forKeyword: keyAEPropData)?.stringValue == Self.aiChatReopenTarget
+        {
+            _ = AppCore.shared.aiChatCoordinator.focusExisting()
+            return false
+        }
         AppCore.shared.handleReopen()
         return true
+    }
+
+    @MainActor
+    static func reopenAIChat() {
+        let event = NSAppleEventDescriptor(
+            eventClass: kCoreEventClass, eventID: kAEReopenApplication,
+            targetDescriptor: NSAppleEventDescriptor(processIdentifier: ProcessInfo.processInfo.processIdentifier),
+            returnID: Int16(kAutoGenerateReturnID), transactionID: Int32(kAnyTransactionID))
+        event.setParam(NSAppleEventDescriptor(string: aiChatReopenTarget), forKeyword: keyAEPropData)
+
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.allowsRunningApplicationSubstitution = false
+        configuration.addsToRecentItems = false
+        configuration.promptsUserIfNeeded = false
+        configuration.appleEvent = event
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
     }
 
     /// The palette and Settings each close on their own; the agent outlives both.
