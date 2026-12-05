@@ -1,8 +1,5 @@
 import AppKit
 import SwiftUI
-#if DEBUG
-import OSLog
-#endif
 
 private final class AppWindow: NSWindow {
     var closesOnEscape = false
@@ -153,78 +150,17 @@ final class AppWindowController: NSObject, NSWindowDelegate {
 
     private func raise(_ window: NSWindow) {
         if window.isMiniaturized { window.deminiaturize(nil) }
-        #if DEBUG
-        let traceID = ordersFrontWhenInactive ? window.identifier : nil
-        if let traceID { WindowFocusTrace.record("before activate", windowID: traceID) }
-        #endif
         NSApp.activate()
-        #if DEBUG
-        if let traceID { WindowFocusTrace.record("after activate", windowID: traceID) }
-        #endif
         window.makeKeyAndOrderFront(nil)
-        #if DEBUG
-        if let traceID { WindowFocusTrace.record("after first raise", windowID: traceID) }
-        #endif
         // `NSApp.activate` is async, so re-assert next turn — never onto a window closed since.
         DispatchQueue.main.async { [weak self, weak window] in
             guard let self, let window, self.window === window, !window.isMiniaturized else {
                 return
             }
             window.makeKeyAndOrderFront(nil)
-            #if DEBUG
-            if let traceID { WindowFocusTrace.record("after deferred raise", windowID: traceID) }
-            #endif
             if self.ordersFrontWhenInactive, !NSApp.isActive {
                 window.orderFrontRegardless()
-                #if DEBUG
-                if let traceID { WindowFocusTrace.record("after orderFrontRegardless", windowID: traceID) }
-                #endif
             }
         }
     }
 }
-
-#if DEBUG
-@MainActor
-enum WindowFocusTrace {
-    private static let logger = Logger(subsystem: "com.tinycast", category: "WindowFocus")
-
-    static func begin(windowID: NSUserInterfaceItemIdentifier) {
-        let center = NotificationCenter.default
-        let names = [
-            NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
-            NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification,
-        ]
-        let observations = names.map { name in
-            let token = center.addObserver(forName: name, object: nil, queue: .main) { event in
-                let eventWindow = event.object as? NSWindow
-                MainActor.assumeIsolated {
-                    if let eventWindow, eventWindow.identifier != windowID { return }
-                    record(name.rawValue, windowID: windowID)
-                }
-            }
-            return NotificationToken(token, center: center)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(1)) {
-            withExtendedLifetime(observations) { record("one second after launch", windowID: windowID) }
-        }
-    }
-
-    static func record(_ event: String, windowID: NSUserInterfaceItemIdentifier) {
-        let frontmost = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "none"
-        let window = NSApp.windows.first { $0.identifier == windowID }
-        let responder = window?.firstResponder.map { String(describing: type(of: $0)) } ?? "none"
-        let keyWindow = NSApp.keyWindow.map { String(describing: type(of: $0)) } ?? "none"
-        let key = window?.isKeyWindow ?? false
-        let visible = window?.isVisible ?? false
-        let onActiveSpace = window?.isOnActiveSpace ?? false
-        let policy = NSApp.activationPolicy().rawValue
-        logger.notice(
-            """
-            \(event, privacy: .public) frontmost=\(frontmost, privacy: .public) active=\(NSApp.isActive) \
-            policy=\(policy) window=\(window != nil) key=\(key) visible=\(visible) activeSpace=\(onActiveSpace) \
-            keyWindow=\(keyWindow, privacy: .public) responder=\(responder, privacy: .public)
-            """)
-    }
-}
-#endif

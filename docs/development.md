@@ -79,19 +79,6 @@ Consequences worth knowing:
   enable Hyper in one build at a time so their keyboard owners do not compete. An identical mapping
   already installed by another build is left unowned.
 
-### Tracing AI Chat focus
-
-With a Debug build running, start the focus trace in Terminal:
-
-~~~sh
-/usr/bin/log stream --style compact --predicate 'subsystem == "com.tinycast" AND category == "WindowFocus"'
-~~~
-
-Bring the app you want to test to the front, open AI Chat from the launcher, and wait for
-the one-second sample before switching apps. Repeat with a foreground app where the command works.
-The trace includes activation and key-window transitions, whether AI Chat is on the active Space,
-and its first responder's class. It does not log chat text or keystrokes.
-
 ### Debugging Settings
 
 Settings runs as a second instance of the app, started with `--role=settings` and linked to the main app

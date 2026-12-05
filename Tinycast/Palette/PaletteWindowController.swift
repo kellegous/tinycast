@@ -155,14 +155,7 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
 
     func hide(restoreFocus: Bool) {
         NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
-        #if DEBUG
-        let chatWindowID = AIChatWindowChrome.windowIdentifier
-        WindowFocusTrace.record("before palette orderOut restoreFocus=\(restoreFocus)", windowID: chatWindowID)
-        #endif
         panel?.orderOut(nil)
-        #if DEBUG
-        WindowFocusTrace.record("after palette orderOut", windowID: chatWindowID)
-        #endif
         NotesPanel.refusesInheritedKey = false
         commandEscapeTap.disable()
         core.inputSourceSwitcher.endSession()
@@ -245,9 +238,6 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
 
     /// Not for a dialog or a modal: hiding tears down a running command.
     func windowDidResignKey(_ notification: Notification) {
-        #if DEBUG
-        WindowFocusTrace.record("palette resigned key", windowID: AIChatWindowChrome.windowIdentifier)
-        #endif
         commandEscapeTap.disable()
         guard isVisible, !core.isShowingDialog else { return }
         if core.palette.menuOpen { return }

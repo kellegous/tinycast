@@ -48,9 +48,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if NSAppleEventManager.shared().currentAppleEvent?
             .paramDescriptor(forKeyword: keyAEPropData)?.stringValue == Self.aiChatReopenTarget
         {
-            #if DEBUG
-            WindowFocusTrace.record("handling AI Chat reopen", windowID: AIChatWindowChrome.windowIdentifier)
-            #endif
             _ = AppCore.shared.aiChatCoordinator.focusExisting()
             return false
         }
@@ -71,9 +68,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         configuration.addsToRecentItems = false
         configuration.promptsUserIfNeeded = false
         configuration.appleEvent = event
-        #if DEBUG
-        WindowFocusTrace.record("requesting AI Chat reopen", windowID: AIChatWindowChrome.windowIdentifier)
-        #endif
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
     }
 

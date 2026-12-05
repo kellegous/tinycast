@@ -514,9 +514,6 @@ and New Chat as two round buttons at the sidebar's trailing edge, then Find in C
 alone at the window's), the title, and one key monitor for ⌘V, ⌘B, ⌃⇥ / ⌃⇧⇥, ⌘F, ⌘G / ⇧⌘G, ⌘K
 and the Actions menu's own chords, and dies with the window.
 
-When the launcher opens AI Chat over another app and Tinycast stays inactive after raising the
-window, Tinycast asks macOS to reopen the running app and targets the existing chat window.
-
 - **Find in Chat** (⌘F): the system's `NSSearchToolbarItem`, as is. `ChatFindState` is one per
   window and steps match by match, not message by message:
   `ChatFindIndex` walks each message exactly as the transcript draws it (reasoning folds, every
