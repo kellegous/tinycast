@@ -29,7 +29,8 @@ final class AIChatCoordinator {
         window = AppWindowController(
             title: String(localized: "AI Chat"), contentSize: Theme.Size.aiChatWindow,
             minimumSize: Theme.Size.aiChatWindowMinimum, resizable: true,
-            autosaveName: "AIChatWindow", activation: core.activationPolicy, closesOnEscape: true)
+            autosaveName: "AIChatWindow", activation: core.activationPolicy, closesOnEscape: true,
+            ordersFrontWhenInactive: true)
         chats.onReplyFinished = { [weak self] chat in
             guard let self else { return }
             nameIfNeeded(chat)

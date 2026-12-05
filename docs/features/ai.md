@@ -514,6 +514,9 @@ and New Chat as two round buttons at the sidebar's trailing edge, then Find in C
 alone at the window's), the title, and one key monitor for ⌘V, ⌘B, ⌃⇥ / ⌃⇧⇥, ⌘F, ⌘G / ⇧⌘G, ⌘K
 and the Actions menu's own chords, and dies with the window.
 
+When the launcher opens AI Chat over another app, the window comes forward even if macOS
+leaves that app active. Click the chat window if it needs keyboard focus.
+
 - **Find in Chat** (⌘F): the system's `NSSearchToolbarItem`, as is. `ChatFindState` is one per
   window and steps match by match, not message by message:
   `ChatFindIndex` walks each message exactly as the transcript draws it (reasoning folds, every
